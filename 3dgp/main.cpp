@@ -18,6 +18,8 @@ using namespace glm;
 C3dglModel camera;
 C3dglModel table;
 C3dglModel lamp;
+C3dglModel vase;
+C3dglModel chicken;
 
 // The View Matrix
 mat4 matrixView;
@@ -44,6 +46,8 @@ bool init()
 	if (!camera.load("models\\camera.3ds")) return false;
 	if (!table.load("models\\table.obj")) return false;
 	if (!lamp.load("models\\lamp.obj")) return false;
+	if (!vase.load("models\\vase.obj")) return false;
+	if (!chicken.load("models\\chicken.obj")) return false;
 
 	// Initialise the View Matrix (initial position of the camera)
 	matrixView = rotate(mat4(1), radians(12.f), vec3(1, 0, 0));
@@ -71,31 +75,42 @@ void renderScene(mat4& matrixView, float time, float deltaTime)
 	mat4 m;
 
 	// setup materials - grey
-	GLfloat rgbaGrey[] = { 0.6f, 0.6f, 0.6f, 1.0f };		// --- DEPRECATED
+	GLfloat rgbaGrey[] = { 0.3f, 0.3f, 0.3f, 1.0f };		// --- DEPRECATED
 	glMaterialfv(GL_FRONT_AND_BACK, GL_DIFFUSE, rgbaGrey);	// --- DEPRECATED
 	glMaterialfv(GL_FRONT_AND_BACK, GL_AMBIENT, rgbaGrey);	// --- DEPRECATED
 
 
 	//lamp
 	m = matrixView;
-	m = translate(m, vec3(2.0f, 15.2, 0.0f));
-	m = rotate(m, radians(180.f), vec3(0.0f, 1.0f, 0.0f));
-	m = scale(m, vec3(0.07f, 0.07f, 0.07f));
+	m = translate(m, vec3(-8.0f, 15.2, -6.0f));
+	m = rotate(m, radians(150.f), vec3(0.0f, 1.0f, 0.0f));
+	m = scale(m, vec3(0.06f, 0.06f, 0.06f));
 	lamp.render(m);
 
-	//lamp
-	m = matrixView;
-	m = translate(m, vec3(2.0f, 15.2, 0.0f));
-	m = rotate(m, radians(45.f), vec3(0.0f, 4.0f, 0.0f));
-	m = scale(m, vec3(0.07f, 0.07f, 0.07f));
-	lamp.render(m);
+	// setup materials - yellow
+	GLfloat rgbaYellow[] = { 0.08f, 0.17f, 0.2f, 1.0f };		// --- DEPRECATED
+	glMaterialfv(GL_FRONT_AND_BACK, GL_DIFFUSE, rgbaYellow);	// --- DEPRECATED
+	glMaterialfv(GL_FRONT_AND_BACK, GL_AMBIENT, rgbaYellow);	// --- DEPRECATED
 
-	//lamp
+	//chicken 
 	m = matrixView;
-	m = translate(m, vec3(2.0f, 15.2, 0.0f));
-	m = rotate(m, radians(120.0f), vec3(0.0f, 4.0f, 0.0f));
-	m = scale(m, vec3(0.07f, 0.07f, 0.07f));
-	lamp.render(m);
+	m = translate(m, vec3(8.0f, 17.2, -6.0f));
+	m = rotate(m, radians(150.f), vec3(0.0f, 1.0f, 0.0f));
+	m = scale(m, vec3(0.08f, 0.08f, 0.08f));
+	chicken.render(m);
+
+	// vase colour - red
+	GLfloat rgbaRed[] = { 0.31f, 0.1f, 0.139f, 1.0f };		// --- DEPRECATED
+	glMaterialfv(GL_FRONT_AND_BACK, GL_DIFFUSE, rgbaRed);	// --- DEPRECATED
+	glMaterialfv(GL_FRONT_AND_BACK, GL_AMBIENT, rgbaRed);	// --- DEPRECATED
+
+
+	//vase
+	m = matrixView;
+	m = translate(m, vec3(0.0f, 15.2, 0.0f));
+	m = rotate(m, radians(200.0f), vec3(0.0f, 4.0f, 0.0f));
+	m = scale(m, vec3(0.3f, 0.3f, 0.3f));
+	vase.render(m);
 
 	//table colour
 	GLfloat rgbaBrown[] = { 0.23f, 0.15f, 0.01f, 1.0f };		// --- DEPRECATED
