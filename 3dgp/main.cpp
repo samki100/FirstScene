@@ -20,6 +20,7 @@ C3dglModel table;
 C3dglModel lamp;
 C3dglModel vase;
 C3dglModel chicken;
+C3dglProgram program;
 
 // The View Matrix
 mat4 matrixView;
@@ -37,6 +38,24 @@ bool init()
 	glEnable(GL_NORMALIZE);		// normalization is needed by AssImp library models
 	glShadeModel(GL_SMOOTH);	// smooth shading mode is the default one; try GL_FLAT here!
 	glPolygonMode(GL_FRONT_AND_BACK, GL_FILL);	// this is the default one; try GL_LINE!
+
+	// intialising shdaers
+	C3dglShader vertexShader;
+	C3dglShader fragmentShader;
+
+	if (!vertexShader.create(GL_VERTEX_SHADER)) return false;
+	if (!vertexShader.loadFromFile("shaders/basic.vert")) return false;
+	if (!vertexShader.compile()) return false;
+
+	if (!fragmentShader.create(GL_FRAGMENT_SHADER)) return false;
+	if (!fragmentShader.loadFromFile("shaders/basic.frag")) return false;
+	if (!fragmentShader.compile()) return false;
+
+	if (!program.create()) return false;
+	if (!program.attach(vertexShader)) return false;
+	if (!program.attach(fragmentShader)) return false;
+	if (!program.link()) return false;
+	if (!program.use(true)) return false;
 
 	// setup lighting
 	glEnable(GL_LIGHTING);									// --- DEPRECATED
@@ -75,9 +94,7 @@ void renderScene(mat4& matrixView, float time, float deltaTime)
 	mat4 m;
 
 	// setup materials - grey
-	GLfloat rgbaGrey[] = { 0.3f, 0.3f, 0.3f, 1.0f };		// --- DEPRECATED
-	glMaterialfv(GL_FRONT_AND_BACK, GL_DIFFUSE, rgbaGrey);	// --- DEPRECATED
-	glMaterialfv(GL_FRONT_AND_BACK, GL_AMBIENT, rgbaGrey);	// --- DEPRECATED
+	program.sendUniform("material", vec3(0.3f, 0.3f, 0.3f));
 
 
 	//lamp
@@ -88,9 +105,7 @@ void renderScene(mat4& matrixView, float time, float deltaTime)
 	lamp.render(m);
 
 	// setup materials - yellow
-	GLfloat rgbaYellow[] = { 0.08f, 0.17f, 0.2f, 1.0f };		// --- DEPRECATED
-	glMaterialfv(GL_FRONT_AND_BACK, GL_DIFFUSE, rgbaYellow);	// --- DEPRECATED
-	glMaterialfv(GL_FRONT_AND_BACK, GL_AMBIENT, rgbaYellow);	// --- DEPRECATED
+	program.sendUniform("material", vec3(1.0f, 0.9f, 0.3f));
 
 	//chicken 
 	m = matrixView;
@@ -99,11 +114,9 @@ void renderScene(mat4& matrixView, float time, float deltaTime)
 	m = scale(m, vec3(0.08f, 0.08f, 0.08f));
 	chicken.render(m);
 
-	// vase colour - red
-	GLfloat rgbaRed[] = { 0.31f, 0.1f, 0.139f, 1.0f };		// --- DEPRECATED
-	glMaterialfv(GL_FRONT_AND_BACK, GL_DIFFUSE, rgbaRed);	// --- DEPRECATED
-	glMaterialfv(GL_FRONT_AND_BACK, GL_AMBIENT, rgbaRed);	// --- DEPRECATED
-
+	// vase/chair colour - red
+	
+	program.sendUniform("material", vec3(0.31f, 0.1f, 0.139f));
 
 	//vase
 	m = matrixView;
@@ -111,18 +124,6 @@ void renderScene(mat4& matrixView, float time, float deltaTime)
 	m = rotate(m, radians(200.0f), vec3(0.0f, 4.0f, 0.0f));
 	m = scale(m, vec3(0.3f, 0.3f, 0.3f));
 	vase.render(m);
-
-	//table colour
-	GLfloat rgbaBrown[] = { 0.23f, 0.15f, 0.01f, 1.0f };		// --- DEPRECATED
-	glMaterialfv(GL_FRONT_AND_BACK, GL_DIFFUSE, rgbaBrown);	// --- DEPRECATED
-	glMaterialfv(GL_FRONT_AND_BACK, GL_AMBIENT, rgbaBrown);	// --- DEPRECATED
-
-	//table
-	m = matrixView;
-	m = translate(m, vec3(0.0f, 0.0f, 0.0f));
-	m = rotate(m, radians(180.f), vec3(0.0f, 1.0f, 0.0f));
-	m = scale(m, vec3(0.02f, 0.02f, 0.02f));
-	table.render(1, m);
 
 	//chair
 	m = matrixView;
@@ -153,10 +154,21 @@ void renderScene(mat4& matrixView, float time, float deltaTime)
 	table.render(0, m);
 
 
+	//table colour
+	
+	program.sendUniform("material", vec3(0.23f, 0.15f, 0.01f));
+
+	//table
+	m = matrixView;
+	m = translate(m, vec3(0.0f, 0.0f, 0.0f));
+	m = rotate(m, radians(180.f), vec3(0.0f, 1.0f, 0.0f));
+	m = scale(m, vec3(0.02f, 0.02f, 0.02f));
+	table.render(1, m);
+
+	
+
 	// setup materials - blue
-	GLfloat rgbaBlue[] = { 0.2f, 0.2f, 0.8f, 1.0f };		// --- DEPRECATED
-	glMaterialfv(GL_FRONT_AND_BACK, GL_DIFFUSE, rgbaBlue);	// --- DEPRECATED
-	glMaterialfv(GL_FRONT_AND_BACK, GL_AMBIENT, rgbaBlue);	// --- DEPRECATED
+	program.sendUniform("material", vec3(0.2f, 0.2f, 0.8f));
 
 	// teapot
 	m = matrixView;
@@ -207,9 +219,7 @@ void onReshape(int w, int h)
 	mat4 matrixProjection = perspective(radians(_fov), ratio, 0.02f, 1000.f);
 
 	// Setup the Projection Matrix
-	glMatrixMode(GL_PROJECTION);							// --- DEPRECATED
-	glLoadIdentity();										// --- DEPRECATED
-	glMultMatrixf((GLfloat*)&matrixProjection);				// --- DEPRECATED
+	program.sendUniform("matrixProjection", matrixProjection);
 }
 
 // Handle WASDQE keys
