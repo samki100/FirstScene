@@ -57,9 +57,11 @@ bool init()
 	if (!program.link()) return false;
 	if (!program.use(true)) return false;
 
-	// setup lighting
-	glEnable(GL_LIGHTING);									// --- DEPRECATED
-	glEnable(GL_LIGHT0);									// --- DEPRECATED
+	// glut additional setup 
+
+	glutSetVertexAttribCoord3(program.getAttribLocation("aVertex"));
+	glutSetVertexAttribNormal(program.getAttribLocation("aNormal"));
+
 
 	// load your 3D models here!
 	if (!camera.load("models\\camera.3ds")) return false;
@@ -182,6 +184,7 @@ void renderScene(mat4& matrixView, float time, float deltaTime)
 	program.sendUniform("matrixModelView", m);
 
 	glutSolidTeapot(2.0);
+
 }
 
 void onRender()
