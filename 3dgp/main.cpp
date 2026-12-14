@@ -20,6 +20,7 @@ C3dglModel table;
 C3dglModel lamp;
 C3dglModel vase;
 C3dglModel chicken;
+C3dglModel toy;
 C3dglProgram program;
 
 //buffers names
@@ -104,6 +105,7 @@ bool init()
 	if (!lamp.load("models\\lamp.obj")) return false;
 	if (!vase.load("models\\vase.obj")) return false;
 	if (!chicken.load("models\\chicken.obj")) return false;
+	if (!toy.load("models\\toy.obj")) return false;
 
 	// Initialise the View Matrix (initial position of the camera)
 	matrixView = rotate(mat4(1), radians(12.f), vec3(1, 0, 0));
@@ -205,7 +207,23 @@ void renderScene(mat4& matrixView, float time, float deltaTime)
 	m = scale(m, vec3(0.02f, 0.02f, 0.02f));
 	table.render(1, m);
 
+	//toy colour
+	program.sendUniform("material", vec3(0.75f, 0.52f, 0.32f));
+
+	//Toy
+	m = matrixView;
+	m = translate(m, vec3(-8.0f, 16.95f, 5.0f));
+
+	//rotating with pyramid 
+	m = translate(m, vec3(0.0f, -1.75, 0.0f));
+	m = rotate(m, radians(time * 45.0f), vec3(0.0f, 1.0f, 0.0f));
+	m = translate(m, vec3(0.0f, 1.75f, 0.0f));
+
+	m = scale(m, vec3(0.005f, 0.005f, 0.005f));
 	
+	program.sendUniform("matrixModelView", m);
+	toy.render(m);
+
 
 	// setup materials - blue
 	program.sendUniform("material", vec3(0.2f, 0.2f, 0.8f));
