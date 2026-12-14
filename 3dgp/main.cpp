@@ -114,9 +114,9 @@ void renderScene(mat4& matrixView, float time, float deltaTime)
 	m = scale(m, vec3(0.08f, 0.08f, 0.08f));
 	chicken.render(m);
 
-	// vase/chair colour - red
+	// vase colour - red
 	
-	program.sendUniform("material", vec3(0.31f, 0.1f, 0.139f));
+	program.sendUniform("material", vec3(0.21f, 0.1f, 0.439f));
 
 	//vase
 	m = matrixView;
@@ -124,6 +124,9 @@ void renderScene(mat4& matrixView, float time, float deltaTime)
 	m = rotate(m, radians(200.0f), vec3(0.0f, 4.0f, 0.0f));
 	m = scale(m, vec3(0.3f, 0.3f, 0.3f));
 	vase.render(m);
+
+	//chair colour
+	program.sendUniform("material", vec3(0.31f, 0.1f, 0.139f));
 
 	//chair
 	m = matrixView;
@@ -174,10 +177,10 @@ void renderScene(mat4& matrixView, float time, float deltaTime)
 	m = matrixView;
 	m = translate(m, vec3(10.0f, 16.7, 0.0f));
 	m = rotate(m, radians(120.f), vec3(0.0f, 1.0f, 0.0f));
-	// the GLUT objects require the Model View Matrix setup
-	glMatrixMode(GL_MODELVIEW);								// --- DEPRECATED
-	glLoadIdentity();										// --- DEPRECATED
-	glMultMatrixf((GLfloat*)&m);							// --- DEPRECATED
+
+	// send model view matrix to shader
+	program.sendUniform("matrixModelView", m);
+
 	glutSolidTeapot(2.0);
 }
 
