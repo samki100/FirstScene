@@ -22,6 +22,28 @@ C3dglModel vase;
 C3dglModel chicken;
 C3dglProgram program;
 
+//buffers names
+unsigned vertexBuffer = 0;
+unsigned normalBuffer = 0;
+unsigned indexBuffer = 0;
+
+//pyramid 
+float vertices[] = {
+
+-4, 0, -4, 4, 0, -4, 0, 7, 0, -4, 0, 4, 4, 0, 4, 0, 7, 0,
+-4, 0, -4, -4, 0, 4, 0, 7, 0, 4, 0, -4, 4, 0, 4, 0, 7, 0,
+-4, 0, -4, -4, 0, 4, 4, 0, -4, 4, 0, 4 };
+
+float normals[] = {
+
+0, 4, -7, 0, 4, -7, 0, 4, -7, 0, 4, 7, 0, 4, 7, 0, 4, 7,
+-7, 4, 0, -7, 4, 0, -7, 4, 0, 7, 4, 0, 7, 4, 0, 7, 4, 0,
+0, -1, 0, 0, -1, 0, 0, -1, 0, 0, -1, 0 };
+
+unsigned indices[] = {
+
+0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 13, 14, 15 };
+
 // The View Matrix
 mat4 matrixView;
 
@@ -57,11 +79,24 @@ bool init()
 	if (!program.link()) return false;
 	if (!program.use(true)) return false;
 
-	// glut additional setup 
+	// prepare vertex data 
+	glGenBuffers(1, &vertexBuffer);
+	glBindBuffer(GL_ARRAY_BUFFER, vertexBuffer);
+	glBufferData(GL_ARRAY_BUFFER, sizeof(vertices), vertices, GL_STATIC_DRAW);
 
+	// prepare normal data 
+	glGenBuffers(1, &normalBuffer);
+	glBindBuffer(GL_ARRAY_BUFFER, normalBuffer);
+	glBufferData(GL_ARRAY_BUFFER, sizeof(normals), normals, GL_STATIC_DRAW);
+
+	// prepare indices array 
+	glGenBuffers(1, &indexBuffer);
+	glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, indexBuffer);
+	glBufferData(GL_ELEMENT_ARRAY_BUFFER, sizeof(indices), indices, GL_STATIC_DRAW);
+
+	// glut additional setup 
 	glutSetVertexAttribCoord3(program.getAttribLocation("aVertex"));
 	glutSetVertexAttribNormal(program.getAttribLocation("aNormal"));
-
 
 	// load your 3D models here!
 	if (!camera.load("models\\camera.3ds")) return false;
@@ -94,7 +129,7 @@ bool init()
 void renderScene(mat4& matrixView, float time, float deltaTime)
 {
 	mat4 m;
-
+	
 	// setup materials - grey
 	program.sendUniform("material", vec3(0.3f, 0.3f, 0.3f));
 
@@ -185,6 +220,45 @@ void renderScene(mat4& matrixView, float time, float deltaTime)
 
 	glutSolidTeapot(2.0);
 
+	//pyramid position 
+	m = matrixView;
+	m = translate(m, vec3(-8.0f, 16.95f, 5.0f));
+
+	//rotate pyramid around the tip
+	m = translate(m, vec3(0.0f, -1.75, 0.0f));
+	m = rotate(m, radians(time * 45.0f), vec3(0.0f, 1.0f, 0.0f));
+	m = translate(m, vec3(0.0f, 1.75f, 0.0f));
+
+	//flip upside down
+	m = rotate(m, radians(180.0f), vec3(1.0f, 0.0f, 0.0f));
+
+	m = scale(m, vec3(0.25f, 0.25f, 0.25f));
+
+	program.sendUniform("matrixModelView", m);
+
+	// Get Attribute Locations 
+	GLuint attribVertex = program.getAttribLocation("aVertex");
+	GLuint attribNormal = program.getAttribLocation("aNormal");
+
+	// Enable vertex attribute arrays 
+	glEnableVertexAttribArray(attribVertex);
+	glEnableVertexAttribArray(attribNormal);
+
+	// Bind (activate) the vertex buffer and set the pointer to it 
+	glBindBuffer(GL_ARRAY_BUFFER, vertexBuffer);
+	glVertexAttribPointer(attribVertex, 3, GL_FLOAT, GL_FALSE, 0, 0);
+
+	// Bind (activate) the normal buffer and set the pointer to it 
+	glBindBuffer(GL_ARRAY_BUFFER, normalBuffer);
+	glVertexAttribPointer(attribNormal, 3, GL_FLOAT, GL_FALSE, 0, 0);
+
+	// Draw triangles – using index buffer 
+	glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, indexBuffer);
+	glDrawElements(GL_TRIANGLES, 18, GL_UNSIGNED_INT, 0);
+
+	// Disable arrays 
+	glDisableVertexAttribArray(attribVertex);
+	glDisableVertexAttribArray(attribNormal);
 }
 
 void onRender()
